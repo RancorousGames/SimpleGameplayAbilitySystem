@@ -438,7 +438,7 @@ public:
 	bool HasStructAttribute(const FGameplayTag AttributeTag);
 	
 	UFUNCTION(BlueprintCallable, BlueprintPure, meta = (DeterminesOutputType = "AvatarClass", HideSelfPin))
-	float GetFloatAttributeValue(EFloatAttributeValueType ValueType, FGameplayTag AttributeTag, bool& WasFound);
+	float GetFloatAttributeValue(EFloatAttributeValueType ValueType, FGameplayTag AttributeTag, bool& WasFound) const;
 
 
 	UFUNCTION(BlueprintCallable, meta = (ReturnDisplayName = "WasFound"), Category = "AttributeComponent|Attributes")
@@ -466,6 +466,7 @@ public:
 	FStructAttribute GetStructAttributeCopy(FGameplayTag AttributeTag);
 	
 	FFloatAttribute* GetFloatAttribute(FGameplayTag AttributeTag);
+    const FFloatAttribute* GetFloatAttribute(FGameplayTag AttributeTag) const;
     void MarkFloatAttributeDirty(FFloatAttribute& Attribute);
 	FStructAttribute* GetStructAttribute(FGameplayTag AttributeTag);
 	

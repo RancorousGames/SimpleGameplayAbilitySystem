@@ -379,7 +379,7 @@ bool USimpleAttributeComponent::HasStructAttribute(const FGameplayTag AttributeT
 }
 
 float USimpleAttributeComponent::GetFloatAttributeValue(EFloatAttributeValueType ValueType, FGameplayTag AttributeTag,
-                                                        bool& WasFound)
+                                                        bool& WasFound) const
 {
 	if (const FFloatAttribute* Attribute = GetFloatAttribute(AttributeTag))
 	{
@@ -411,7 +411,7 @@ float USimpleAttributeComponent::GetFloatAttributeValue(EFloatAttributeValueType
 			case EFloatAttributeValueType::RegenRate:
 				return Attribute->CurrentRegenRate;
 			default:
-				SIMPLE_LOG(this, FString::Printf(
+				SIMPLE_LOG(const_cast<USimpleAttributeComponent*>(this), FString::Printf(
 					           TEXT(
 						           "[USimpleAttributeFunctionLibrary::GetFloatAttributeValue]: ValueType %d not supported."),
 					           static_cast<int32>(ValueType)));
@@ -668,6 +668,20 @@ FStructAttribute USimpleAttributeComponent::GetStructAttributeCopy(FGameplayTag 
 		           TEXT("[USimpleAttributeFunctionLibrary::GetStructAttributeCopy]: Attribute %s not found."),
 		           *AttributeTag.ToString()));
 	return FStructAttribute();
+}
+
+const FFloatAttribute* USimpleAttributeComponent::GetFloatAttribute(FGameplayTag AttributeTag) const
+{
+    // A read-only accessor is needed by systems that hold only a const actor/component.
+    // Select the same authoritative/local storage as the mutable accessor below.
+    const TArray<FFloatAttribute>& Public = HasAuthority()
+        ? AuthorityFloatAttributes.Attributes : LocalFloatAttributes;
+    for (const FFloatAttribute& Attribute : Public)
+        if (Attribute.AttributeTag.MatchesTagExact(AttributeTag)) return &Attribute;
+    if (HasAuthority())
+        for (const FFloatAttribute& Attribute : AuthorityOwnerOnlyFloatAttributes.Attributes)
+            if (Attribute.AttributeTag.MatchesTagExact(AttributeTag)) return &Attribute;
+    return nullptr;
 }
 
 FFloatAttribute* USimpleAttributeComponent::GetFloatAttribute(FGameplayTag AttributeTag)
