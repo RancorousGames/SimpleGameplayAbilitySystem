@@ -558,6 +558,11 @@ void USimpleGameplayAbilityComponent::ServerActivateAbility_Implementation(
 	const FInstancedStruct& AbilityContexts,
 	const double ActivationTime)
 {
+	// One wire identity can run only one authority timeline, even if a request
+	// is duplicated after a class correction or after the first hit settled.
+	if (!AbilityID.IsValid() || AuthorityAbilityStates.AbilityStates.ContainsByPredicate(
+		[&AbilityID](const FAbilityState& State) { return State.AbilityID == AbilityID; }))
+		return;
 	if (!AbilityClass)
 	{
 		SIMPLE_LOG(this, FString::Printf(TEXT("[USimpleGameplayAbilityComponent::ServerActivateAbility]: AbilityClass is null!")));
@@ -574,7 +579,25 @@ void USimpleGameplayAbilityComponent::ServerActivateAbility_Implementation(
 			ClientTime, ServerTime, ServerTime - ClientTime, ValidatedTime));
 	}
 
-	ActivateAbilityInternal(AbilityID, AbilityClass, AbilityContexts, true, ValidatedTime, EAbilityNetworkRole::Client);
+	// Resolve the authoritative class *before* constructing an SGAS state. A WT attack-set
+	// correction can change the ability subclass, not just its context/montage.
+	// Never allow a replaced class to bypass the original request's grant requirement.
+	if (AbilityClass->GetDefaultObject<USimpleGameplayAbility>()->RequireGrantToActivate
+		&& !GrantedAbilities.Contains(AbilityClass))
+	{
+		RecordRejectedActivation(AbilityID, AbilityClass, AbilityContexts, ValidatedTime,
+			EAbilityNetworkRole::Client, EAbilityActivationFailureReason::NotGranted);
+		return;
+	}
+	const TSubclassOf<USimpleGameplayAbility> ResolvedClass =
+		AbilityClass->GetDefaultObject<USimpleGameplayAbility>()->ResolveServerActivationClass(this, AbilityContexts);
+	if (!ResolvedClass)
+	{
+		RecordRejectedActivation(AbilityID, AbilityClass, AbilityContexts, ValidatedTime,
+			EAbilityNetworkRole::Client, EAbilityActivationFailureReason::RequirementsFailed);
+		return;
+	}
+	ActivateAbilityInternal(AbilityID, ResolvedClass, AbilityContexts, true, ValidatedTime, EAbilityNetworkRole::Client);
 }
 
 float USimpleGameplayAbilityComponent::GetOwnerRoundTripTime() const
@@ -1174,6 +1197,15 @@ void USimpleGameplayAbilityComponent::ResolveLocalAbilityState(const FAbilitySta
 	// activation, so it only exists while this activation runs here and is created on demand by StartLocally.
 	const bool bIsSingleInstance = AbilityClass.GetDefaultObject()->InstancingPolicy == EAbilityInstancingPolicy::SingleInstance;
 	USimpleGameplayAbility* AbilityInstance = GetAbilityInstanceByID(AbilityID);
+	if (AbilityInstance && AbilityInstance->GetClass() != AbilityClass.Get())
+	{
+		// The owner predicted a different subclass. Retire only this AbilityID's
+		// local presentation; the authoritative class owns the same identity.
+		if (AbilityInstance->IsActive && AbilityInstance->AbilityID == AbilityID)
+			AbilityInstance->CancelAbility(FGameplayTag::EmptyTag, FInstancedStruct());
+		AbilityInstance = nullptr;
+		bStartedHere = false;
+	}
 	if (!AbilityInstance && bIsSingleInstance)
 	{
 		AbilityInstance = GetAbilityInstanceByClass(AbilityClass);

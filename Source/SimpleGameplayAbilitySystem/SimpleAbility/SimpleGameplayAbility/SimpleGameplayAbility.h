@@ -159,6 +159,17 @@ public:
 	 */
 	virtual double ValidateClientActivationTime(double ClientTime, double ServerNow, float OwnerRTT) const;
 
+	/** Server-only admission hook, evaluated before the ability instance/state is created.
+	 * Return another class for a server-authorized action replacement, or nullptr to reject.
+	 * The original and replacement classes must both satisfy the component's grant rules.
+	 * Clients never invoke this hook to choose authoritative gameplay.
+	 */
+	virtual TSubclassOf<USimpleGameplayAbility> ResolveServerActivationClass(
+		const USimpleGameplayAbilityComponent* Component, const FInstancedStruct& ActivationContext) const
+	{
+		return GetClass();
+	}
+
 	virtual bool CanActivateInternal() override;
 	virtual void PreActivateInternal() override;
 	virtual void AbilityEndedInternal(FInstancedStruct EndingContext, bool WasCancelled) override;
