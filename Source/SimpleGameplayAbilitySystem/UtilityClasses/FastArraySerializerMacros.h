@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Net/Serialization/FastArraySerializer.h"
+#include "SGASReceiverTrace.h"
 
 /**
  * @brief Declares the standard Add, Change, Remove delegates for a Fast Array Serializer item type.

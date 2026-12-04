@@ -346,7 +346,7 @@ struct FAbilityStateContainer : public FFastArraySerializer
 
 	bool NetDeltaSerialize(FNetDeltaSerializeInfo & DeltaParms)
 	{
-		return FFastArraySerializer::FastArrayDeltaSerialize<FAbilityState, FAbilityStateContainer>(AbilityStates, DeltaParms, *this);
+		return SGASReceiverTrace::DeltaSerialize<FAbilityState, FAbilityStateContainer>(AbilityStates, DeltaParms, *this);
 	}
 };
 
@@ -431,7 +431,7 @@ struct FAbilitySnapshotContainer : public FFastArraySerializer
 
 	bool NetDeltaSerialize(FNetDeltaSerializeInfo& DeltaParms)
 	{
-		return FFastArraySerializer::FastArrayDeltaSerialize<FAbilitySnapshot, FAbilitySnapshotContainer>(Snapshots, DeltaParms, *this);
+		return SGASReceiverTrace::DeltaSerialize<FAbilitySnapshot, FAbilitySnapshotContainer>(Snapshots, DeltaParms, *this);
 	}
 };
 
@@ -531,7 +531,7 @@ struct FCooldownStateContainer : public FFastArraySerializer
 
 	bool NetDeltaSerialize(FNetDeltaSerializeInfo& DeltaParms)
 	{
-		return FFastArraySerializer::FastArrayDeltaSerialize<FCooldownState, FCooldownStateContainer>(Cooldowns, DeltaParms, *this);
+		return SGASReceiverTrace::DeltaSerialize<FCooldownState, FCooldownStateContainer>(Cooldowns, DeltaParms, *this);
 	}
 
 	FCooldownState* FindByClass(UClass* InAbilityClass)

@@ -472,7 +472,7 @@ struct FAttributeModifierStateContainer : public FFastArraySerializer
 
 	bool NetDeltaSerialize(FNetDeltaSerializeInfo & DeltaParms)
 	{
-		return FastArrayDeltaSerialize<FAttributeModifierState, FAttributeModifierStateContainer>(ModifierStates, DeltaParms, *this);
+		return SGASReceiverTrace::DeltaSerialize<FAttributeModifierState, FAttributeModifierStateContainer>(ModifierStates, DeltaParms, *this);
 	}
 };
 
@@ -560,7 +560,7 @@ struct FAttributeModifierMutationContainer : public FFastArraySerializer
 
 	bool NetDeltaSerialize(FNetDeltaSerializeInfo & DeltaParms)
 	{
-		return FastArrayDeltaSerialize<FAttributeModifierMutation, FAttributeModifierMutationContainer>(Mutations, DeltaParms, *this);
+		return SGASReceiverTrace::DeltaSerialize<FAttributeModifierMutation, FAttributeModifierMutationContainer>(Mutations, DeltaParms, *this);
 	}
 };
 

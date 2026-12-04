@@ -193,7 +193,7 @@ struct FFloatAttributeContainer : public FFastArraySerializer
 
 	bool NetDeltaSerialize(FNetDeltaSerializeInfo & DeltaParms)
 	{
-		return FFastArraySerializer::FastArrayDeltaSerialize<FFloatAttribute, FFloatAttributeContainer>(Attributes, DeltaParms, *this);
+		return SGASReceiverTrace::DeltaSerialize<FFloatAttribute, FFloatAttributeContainer>(Attributes, DeltaParms, *this);
 	}
 };
 
@@ -285,7 +285,7 @@ struct FStructAttributeContainer : public FFastArraySerializer
 
 	bool NetDeltaSerialize(FNetDeltaSerializeInfo & DeltaParms)
 	{
-		return FFastArraySerializer::FastArrayDeltaSerialize<FStructAttribute, FStructAttributeContainer>(Attributes, DeltaParms, *this);
+		return SGASReceiverTrace::DeltaSerialize<FStructAttribute, FStructAttributeContainer>(Attributes, DeltaParms, *this);
 	}
 };
 
@@ -366,7 +366,7 @@ struct FGameplayTagCounterContainer : public FFastArraySerializer
 
 	bool NetDeltaSerialize(FNetDeltaSerializeInfo& DeltaParms)
 	{
-		return FFastArraySerializer::FastArrayDeltaSerialize<FGameplayTagCounter, FGameplayTagCounterContainer>(Tags, DeltaParms, *this);
+		return SGASReceiverTrace::DeltaSerialize<FGameplayTagCounter, FGameplayTagCounterContainer>(Tags, DeltaParms, *this);
 	}
 };
 
